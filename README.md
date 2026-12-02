@@ -58,8 +58,9 @@ as a one-off application for a single process.
 | Versioned workflow templates | Remaining workflow entities | External integrations |
 | Stages and field definitions | Frontend/API connection | Operational reporting |
 | Persistent work items | Frontend production UX | End-to-end testing |
-| Field values and provenance | | Complete Docker runtime |
+| Field values and provenance | | Web and worker containers |
 | Initial stage history | | |
+| Dockerized API (`docker compose up`) | | |
 | PostgreSQL migrations | | |
 | Automated CI | | |
 
@@ -524,7 +525,19 @@ cp .env.example .env
 > The included environment values are for local development only. Do not
 > reuse them in a public or production environment.
 
-### 2. Start PostgreSQL
+### 2. Fastest path: run the API in Docker
+
+```bash
+docker compose up -d --build
+```
+
+This starts PostgreSQL and the API, applies every migration, and serves the
+API on port `8000`. Open `http://localhost:8000/docs` to explore and call the
+endpoints. Skip to [step 6](#6-run-the-frontend) for the frontend.
+
+To develop the API locally with hot reload instead, follow steps 3 to 5.
+
+### 3. Start PostgreSQL only
 
 ```bash
 docker compose up -d postgres
@@ -533,7 +546,7 @@ docker compose ps
 
 Wait for PostgreSQL to report a healthy status.
 
-### 3. Prepare the API
+### 4. Prepare the API
 
 ```bash
 python3 -m venv .venv
@@ -545,7 +558,7 @@ alembic upgrade head
 cd ../..
 ```
 
-### 4. Run the API
+### 5. Run the API
 
 ```bash
 uvicorn flowlens.main:app \
@@ -561,7 +574,7 @@ Open:
 - Database readiness: `http://localhost:8000/ready`
 - Interactive API documentation: `http://localhost:8000/docs`
 
-### 5. Run the frontend
+### 6. Run the frontend
 
 In a second terminal:
 
@@ -663,7 +676,8 @@ npm run build
 - [x] Configure SQLAlchemy and Alembic
 - [ ] Configure Redis and Celery
 - [x] Create the PostgreSQL Docker Compose service
-- [ ] Add remaining application services to Docker Compose
+- [x] Add the API service to Docker Compose
+- [ ] Add Redis and Celery services to Docker Compose
 - [x] Add API and database health checks
 - [x] Add environment configuration
 - [x] Establish automated test workflows

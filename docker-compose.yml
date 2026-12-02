@@ -26,6 +26,23 @@ services:
       retries: 5
       start_period: 10s
 
+  api:
+    build:
+      context: ./apps/api
+    container_name: flowlens-api
+    restart: unless-stopped
+
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-flowlens}:${POSTGRES_PASSWORD:-flowlens_dev_password}@postgres:5432/${POSTGRES_DB:-flowlens}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   flowlens_postgres_data:
     name: flowlens_postgres_data
